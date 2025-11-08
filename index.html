@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>The Forgotten</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .stage { display: none; }
+        .error { color: #ff4444; background: #ffeeee; padding: 10px; border-left: 3px solid #ff4444; }
+        .faded { opacity: 0.6; color: #666; }
+        .gone { display: none !important; }
+        button { 
+            background: #0066cc; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            margin: 10px 0; 
+            cursor: pointer; 
+        }
+        button:hover { background: #0055aa; }
+    </style>
+</head>
+<body>
+    <!-- STAGE 1: Full Memory -->
+    <div id="stage1" class="stage">
+        <h1>Complete Biography</h1>
+        <p>This character was born in a small village and lived a remarkable life full of adventure and discovery.</p>
+        <p>Their entire history is well-documented and preserved in these archives.</p>
+        <button onclick="nextStage(2)">Continue Research</button>
+    </div>
+
+    <!-- STAGE 2: First Decay -->
+    <div id="stage2" class="stage">
+        <h1>Partial Records</h1>
+        <p>This character was born in [...] and lived a [...] life full of adventure.</p>
+        <p>Some details are becoming difficult to recall.</p>
+        <div class="error">An error occurred. Please refresh the page.</div>
+        <button onclick="nextStage(3)">Attempt Data Recovery</button>
+    </div>
+
+    <!-- STAGE 3: Advanced Decay -->
+    <div id="stage3" class="stage">
+        <h1>Fading Memory</h1>
+        <p>This character [...] born [...] lived [...]</p>
+        <p>Most biographical data has been lost.</p>
+        <div class="error">Critical memory corruption detected.</div>
+        <button onclick="nextStage(4)">Final Attempt</button>
+    </div>
+
+    <!-- STAGE 4: Gone -->
+    <div id="stage4" class="stage">
+        <h1>Page Not Found</h1>
+        <p>This page does not exist in the database.</p>
+        <p>The character you are looking for cannot be found in any records.</p>
+        <div class="error">ERROR 404: Resource not found</div>
+        <p><button onclick="resetMemory()">Start Over</button></p>
+    </div>
+
+    <script>
+        // Get current stage or start at 1
+        let currentStage = localStorage.getItem('memoryStage') || 1;
+        
+        // Show the appropriate stage
+        function showStage(stage) {
+            // Hide all stages
+            document.querySelectorAll('.stage').forEach(div => {
+                div.style.display = 'none';
+            });
+            // Show current stage
+            document.getElementById('stage' + stage).style.display = 'block';
+            
+            // Add decay effects to previous stages
+            if(stage >= 2) document.getElementById('stage1').classList.add('faded');
+            if(stage >= 3) document.getElementById('stage1').classList.add('gone');
+            if(stage >= 4) document.getElementById('stage2').classList.add('gone');
+        }
+        
+        // Advance to next stage
+        function nextStage(newStage) {
+            currentStage = newStage;
+            localStorage.setItem('memoryStage', newStage);
+            showStage(newStage);
+        }
+        
+        // Reset everything
+        function resetMemory() {
+            localStorage.removeItem('memoryStage');
+            currentStage = 1;
+            // Remove all fade effects
+            document.querySelectorAll('.stage').forEach(div => {
+                div.classList.remove('faded', 'gone');
+            });
+            showStage(1);
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            showStage(parseInt(currentStage));
+        });
+    </script>
+</body>
+</html>
